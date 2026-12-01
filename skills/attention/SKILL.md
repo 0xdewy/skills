@@ -22,7 +22,8 @@ python3 -I scripts/attention.py
 
 It reads GitHub through the signed-in `gh` and prints the PRs grouped by
 what to do, most blocking first. A PR with nothing to do is left out. Pass
-`--input <file>` to read a saved response instead.
+`--org <name>` when the user names an organization. Pass `--input <file>` to
+read a saved response instead.
 
 ## Reply
 

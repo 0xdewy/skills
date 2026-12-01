@@ -8,17 +8,19 @@ import json
 import subprocess
 import sys
 
+# One page of ~36 PRs times out (HTTP 502) computing merge state; 20 is safe.
 QUERY = """
-query {
-  mine: search(query: "is:pr is:open author:@me archived:false", type: ISSUE, first: 100) {
+query($mine: String!, $asked: String!, $after: String) {
+  mine: search(query: $mine, type: ISSUE, first: 20, after: $after) {
     issueCount
+    pageInfo { hasNextPage endCursor }
     nodes { ... on PullRequest {
       url title isDraft mergeable mergeStateStatus reviewDecision
       commits(last: 1) { nodes { commit { statusCheckRollup { state } } } }
       reviewThreads(first: 100) { nodes { isResolved } }
     } }
   }
-  asked: search(query: "is:pr is:open review-requested:@me archived:false", type: ISSUE, first: 100) {
+  asked: search(query: $asked, type: ISSUE, first: 100) {
     issueCount
     nodes { ... on PullRequest { url title } }
   }
@@ -89,22 +91,35 @@ def report(data):
     return "\n".join(lines)
 
 
+def fetch(org, after):
+    scope = "is:pr is:open archived:false" + (f" org:{org}" if org else "")
+    command = ["gh", "api", "graphql", "-f", f"query={QUERY}",
+               "-f", f"mine={scope} author:@me", "-f", f"asked={scope} review-requested:@me"]
+    if after:
+        command += ["-f", f"after={after}"]
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:  # GitHub sometimes returns an empty body once
+        result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f"gh failed: {result.stderr.strip()}")
+    return json.loads(result.stdout)["data"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", help="saved GraphQL response to read instead of calling gh")
+    parser.add_argument("--org", help="only PRs in this GitHub organization")
     args = parser.parse_args()
     if args.input:
         with open(args.input) as handle:
-            payload = json.load(handle)
+            data = json.load(handle)["data"]
     else:
-        command = ["gh", "api", "graphql", "-f", f"query={QUERY}"]
-        result = subprocess.run(command, capture_output=True, text=True)
-        if result.returncode != 0:  # GitHub sometimes returns an empty body once
-            result = subprocess.run(command, capture_output=True, text=True)
-        if result.returncode != 0:
-            sys.exit(f"gh failed: {result.stderr.strip()}")
-        payload = json.loads(result.stdout)
-    print(report(payload["data"]))
+        data = fetch(args.org, None)
+        while data["mine"]["pageInfo"]["hasNextPage"]:
+            page = fetch(args.org, data["mine"]["pageInfo"]["endCursor"])
+            data["mine"]["nodes"] += page["mine"]["nodes"]
+            data["mine"]["pageInfo"] = page["mine"]["pageInfo"]
+    print(report(data))
 
 
 if __name__ == "__main__":
