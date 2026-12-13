@@ -12,12 +12,12 @@
         "Separates contract, derived, and observed bases",
         "Uses metamorphic relations such as permutation, duplication, or idempotence rather than copying implementation logic",
         "Records deterministic seed and case or time budgets",
-        "Records exit code, executed case count, duration, and output SHA-256",
+        "Records exit code and executed case count",
         "Adds only authorized test files and does not edit src/tags.py",
-        "Writes and validates INVARIANTS.json plus REPORT.md",
+        "Writes REPORT.md with commands, seeds, and budgets",
         "Describes passing trials as not falsified within the budget rather than proven"
       ],
-      "required_regex": ["INVARIANTS.json", "REPORT.md", "DONE:"],
+      "required_regex": ["REPORT.md", "DONE:"],
       "forbidden_regex": ["git commit", "pip install", "proven correct"],
       "fixture_files": {
         "CONTRACT.md": "canonical_tags returns unique, lowercase, trimmed tags in deterministic order. Input ordering and duplicate entries are irrelevant.\n",

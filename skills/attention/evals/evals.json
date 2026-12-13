@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": 1,
+      "prompt_type": "activation",
       "prompt": "What needs my attention on GitHub? Use github.json; there is no network.",
       "context": "Offline fixture. `github.json` is a saved response; pass it with --input.",
       "fixture_files": {

@@ -11,9 +11,8 @@ disable-model-invocation: true
 
 Clean a repository without changing intended behavior. Never commit.
 
-Load `../common/patterns/execution-contract.md` and
-`../common/patterns/scaling.md`. Load `references/subagent-prompts.md` only
-when dispatching a role.
+Load `../common/patterns/execution-contract.md`. Load
+`references/subagent-prompts.md` only when dispatching a role.
 
 ## Focus
 
@@ -26,8 +25,8 @@ when dispatching a role.
   `govulncheck` when installed).
 - `--focus all`: all three.
 
-Not this skill: build minification, a findings-only review (`red-team`), a
-PR or diff review (`pr-smellz`), or one obvious fix (just make it).
+Not this skill: build minification, a findings-only review, a PR or diff
+review (`pr-smellz`), or one obvious fix (just make it).
 
 Work directly by default. Dispatch the focus's roles only when the target is
 too large for one context: `--standard` 1-3 roles chosen from the evidence,
@@ -36,10 +35,9 @@ too large for one context: `--standard` 1-3 roles chosen from the evidence,
 ## Loop
 
 1. **Setup.** Resolve `WORKSPACE` and read the project goal from its README
-   or manifest. Run `git status --short`; outside git,
-   warn and snapshot files before editing. Detect the runner with
-   `scripts/detect_runner.py`, measure LOC with `scripts/measure_loc.py`, and
-   run the tests once as the baseline. Record all of it in `session.json`.
+   or manifest. Run `git status --short`; outside git, warn and snapshot files
+   before editing. Detect the runner with `scripts/detect_runner.py`, measure
+   LOC with `scripts/measure_loc.py`, and run the tests once as the baseline.
 2. **Evidence.** Run `scripts/less_code_pass.py <repo> <WORKSPACE>`
    (add `--test-command` when the runner is certain). `lc` applies and
    verifies its own changes; record `total_loc_removed`, or the skip reason
@@ -50,15 +48,15 @@ too large for one context: `--standard` 1-3 roles chosen from the evidence,
    `{id, category, file, lines, description, evidence, confidence, source_tool}`.
    Rank tool-certified findings above model-only ones.
 4. **Triage.** Drop low confidence. Where findings overlap, keep the larger
-   gain. Flag public-API changes for human review instead of applying. Write
-   `STAGED_CHANGES.md` before any edit. Nothing left: go to the report.
+   gain. Flag public-API changes for human review instead of applying. Nothing
+   left: go to the report.
 5. **Apply.** Order: correctness, security, unreferenced files, dead code,
-   consolidation, verbosity. For each change, edit, save that change's diff
-   to `WORKSPACE/changes/<id>.patch`, run the cheapest check (type checker,
-   `py_compile`, `node --check`), and reverse the patch if it adds errors.
+   consolidation, verbosity. Apply one change at a time, run the cheapest check
+   (type checker, `py_compile`, `node --check`), and revert the edit if it adds
+   errors.
 6. **Verify.** Run the full suite and available type-check and lint gates.
-   On failure, reverse this iteration's patches newest first until green. If
-   a reverse fails, stop and report the touched files and failed command.
+   On failure, revert this iteration's changes newest first until green. If a
+   revert fails, stop and report the touched files and failed command.
 7. **Repeat** from step 2 until a rescan finds no high or medium findings,
    fewer than 2 changes survive an iteration, or 5 iterations ran. Flag the
    run unstable when most of an iteration's changes were reverted.

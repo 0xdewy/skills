@@ -13,8 +13,9 @@ Exercise a running local web app in headless Chromium, find what breaks or
 looks wrong, fix it in scope, and prove the fix by re-running. Evidence is a
 screenshot path, a recorded event, or a computed value; nothing else counts.
 
-Load `../common/patterns/execution-contract.md` for `WORKSPACE` and the
-completion line. Everything runs through `scripts/browse.mjs` with Node. It
+Write audit and flow outputs under a temp dir
+(`WORKSPACE=${TMPDIR:-/tmp}/frontend-qa-<slug>`). Everything runs through
+`scripts/browse.mjs` with Node. It
 uses the project's Playwright when installed, else the global `playwright`
 package. If neither exists, ask before running
 `npm i -g playwright && playwright install chromium`. Never add Playwright to
@@ -69,7 +70,3 @@ the project's own dependencies.
    reach (external services, auth, missing data). Generated flows stay in
    `WORKSPACE` unless the user wants them in the project.
 7. Stop any server you started.
-
-```text
-DONE: <WORKSPACE>/report.md — <passed>/<total> flows passing, <N> fixed, <M> open
-```

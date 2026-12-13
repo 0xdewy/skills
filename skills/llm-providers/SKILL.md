@@ -1,11 +1,11 @@
 ---
 name: llm-providers
 description: >-
-  Developer reference for connecting to OpenAI, Anthropic, Gemini, DeepSeek,
-  GLM, MiniMax, MiMo, Mistral, xAI, Qwen, Kimi, Cohere, OpenRouter, Together,
-  and Groq APIs: env vars, base URLs, auth, SDKs, and gotchas.
-  Only use when explicitly requested.
-disable-model-invocation: true
+  Reference for connecting to hosted LLM APIs (OpenAI, Anthropic, Gemini,
+  DeepSeek, GLM, MiniMax, MiMo, Mistral, xAI, Qwen, Kimi, Cohere, OpenRouter,
+  Together, Groq): base URLs, env vars, auth, SDKs, and gotchas. TRIGGER on:
+  connecting to or configuring a hosted LLM API, compat URLs, auth headers, or
+  reasoning fields. SKIP on: general coding unrelated to hosted LLM APIs.
 ---
 
 # LLM Providers

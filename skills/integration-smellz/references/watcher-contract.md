@@ -17,17 +17,19 @@ order, and pending release work are not findings.
    linked PR under `linked/` (named in `scope.json` `linked_diffs`). Fetch
    more read-only only for what a finding needs: a merged parent, a consumer
    repo, or a file at a pinned revision. Save it in the workspace.
-2. **Compose.** Optional. Clone, merge-tree, and build only when a suspected
-   break needs it and time allows; an unrun build is a limitation, not a gap.
+2. **Compose.** When linked diffs cross repos and the host allows a clone,
+   merge onto today's bases and run the locked check. A conflict is a finding.
+   A seam you did not compose is a coverage gap, not a reviewed seam. Pending
+   release steps are not findings and are not why coverage is partial.
 3. **Seams.** Map them while reading; no `seams.md` is required.
-4. **Review.** Read every linked diff yourself in one pass, applying each lens
+4. **Review.** Read every linked diff yourself before concluding, applying each lens
    in `references/review-contract.md` with Pareto first, then run the
    cross-PR checklist across them. No sub-reviewers.
 5. **Verify.** Keep a finding only if source shows it; try to refute each
    medium or higher, including whether it is documented and intended.
 
 Skip `../common/patterns/execution-contract.md`, `INTEGRATION_REVIEW.md`,
-`findings.json`, and the `DONE` line; write the host's stage JSON instead.
+and the `DONE` line; write the host's stage JSON instead.
 
 ## Findings
 
@@ -46,7 +48,8 @@ delete, collapse, or reuse and the cost avoided.
 
 Coverage cites the snapshot sources `scope.json` lists for each area; a linked
 diff area is covered only by reading that diff. Partial means missing evidence
-blocks a named material conclusion; unrun optional checks are limitations.
+blocks a named material conclusion, including a cross-repo seam that was not
+composed. Other unrun checks are limitations.
 Historical CI results are evidence, not checks you ran. For checks you run,
 save output under the host's `checks/` with the exact command and real exit
 code; use pipefail and wait for background jobs.

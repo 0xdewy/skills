@@ -14,8 +14,7 @@ to: every path is a statement, every directory is a zoom level, and
 `tree docs/` alone conveys the mental model. The tree is the only index — no
 README, NAVIGATION, or context-map files inside `docs/`.
 
-Load `../common/patterns/execution-contract.md`. Load
-`references/tree-design.md` before designing or editing a tree. Prefer the
+Load `references/tree-design.md` before designing or editing a tree. Prefer the
 skill's scripts over handwritten equivalents: `scripts/analyze_repo.py` for
 code areas, existing docs, and site generators; `scripts/lint_tree.py` for
 convention checks.
@@ -41,13 +40,6 @@ as `docs/internal/` or stop.
 4. **The tree is the index.** If an index file feels necessary, the names are
    failing — fix the names instead.
 
-## Modes
-
-- `--quick`: lint the existing tree and fix naming/structure violations only.
-- `--standard`: scaffold or restructure `docs/` around the repo's main topics.
-- `--thorough`: full tree with leaf-level detail and migration of all existing
-  doc content.
-
 ## Workflow
 
 1. Confirm repo root and git status. Preserve unrelated changes.
@@ -67,9 +59,3 @@ as `docs/internal/` or stop.
    treat runtime-path mentions as expected noise, not docs links.
 6. Print the final `tree docs/` and counts of created, moved, and deleted
    files.
-
-Final line:
-
-```text
-DONE: vfs-docs — <N> files, depth=<D>, lint=<clean|N issues>
-```

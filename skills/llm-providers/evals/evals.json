@@ -29,6 +29,7 @@
     },
     {
       "id": 2,
+      "prompt_type": "activation",
       "prompt": "How do I authenticate to the Anthropic Claude API? The auth header isn't standard Bearer, right?",
       "expected_output": "Explains the x-api-key header plus anthropic-version: 2023-06-01, the ANTHROPIC_API_KEY env var, and the native anthropic SDK; notes max_tokens is required and that an OpenAI-compat shim exists.",
       "required_regex": [

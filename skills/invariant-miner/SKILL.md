@@ -13,9 +13,7 @@ Discover general behavioral properties, then attempt to disprove them with
 executable tests. A plausible statement is a candidate, not an invariant.
 
 Load `../common/patterns/execution-contract.md`. Load
-`references/methods.md` only when
-selecting a falsification technique. Use `scripts/validate_ledger.py` before
-completion.
+`references/methods.md` only when selecting a falsification technique.
 
 ## Activation
 
@@ -64,8 +62,8 @@ invariants; encode `observed` behavior only when the user accepts it as policy.
 
 ## Workflow
 
-1. State mode/workspace. Record target, edit authority, baseline, seed, and
-   budgets in `status.json`.
+1. Resolve `WORKSPACE` and note target, edit authority, baseline, seed, and
+   budgets.
 2. Read repo guidance, test configuration, target code, direct callers, existing
    tests, and authoritative schemas/docs. Keep scope local.
 3. Draft and rank candidates by basis, evidence strength, failure impact, and
@@ -79,13 +77,12 @@ invariants; encode `observed` behavior only when the user accepts it as policy.
    input or operation sequence. A non-reproducible failure is `blocked`, not a
    counterexample.
 7. Classify each candidate. For executed results record exit code, case count,
-   duration, output SHA-256, and a replay command for counterexamples. Passing
-   finite trials means "not falsified within this budget," never proof.
-8. Run `scripts/validate_ledger.py --print-template`, write `INVARIANTS.json`
-   from that schema, then `REPORT.md`: counterexamples first, then supported
-   properties, residual search gaps, test changes, commands, and budgets.
-9. Run the ledger validator and all targeted tests. With `--fix`, also run the
-   relevant regression suite after the production patch.
+   and a replay command for counterexamples. Passing finite trials means "not
+   falsified within this budget," never proof.
+8. Write `<WORKSPACE>/REPORT.md`: counterexamples first, then supported
+   properties, residual search gaps, test changes, commands, seeds, and budgets.
+9. Run all targeted tests. With `--fix`, also run the relevant regression suite
+   after the production patch.
 
 Do not weaken assertions to make generated tests pass. Never expose secrets or
 production data in seeds, corpora, ledgers, or counterexamples.

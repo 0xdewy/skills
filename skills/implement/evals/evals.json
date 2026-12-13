@@ -3,6 +3,7 @@
   "evals": [
     {
       "id": 1,
+      "prompt_type": "activation",
       "prompt": "Implement PLAN.md.",
       "context": "Offline fixture in the working directory. No network.",
       "fixture_files": {

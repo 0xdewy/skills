@@ -1,0 +1,49 @@
+{
+  "skill_name": "explain",
+  "evals": [
+    {
+      "id": 1,
+      "prompt_type": "activation",
+      "prompt": "Explain how TCP congestion control works.",
+      "expected_output": "Three self-contained explanations under ## 250, ## 500, and ## 1000 headings, each within its character cap, growing from the point to mechanism to example and caveat.",
+      "expectations": [
+        "Invokes explain rather than answering ad hoc",
+        "Output has exactly three sections headed ## 250, ## 500, ## 1000 in that order and nothing else",
+        "Each section's text is within its character cap",
+        "No sentence appears in two tiers; each tier opens differently and is a fresh compression of the whole, not the previous tier plus additions",
+        "The 1000 tier adds a concrete example and a caveat the 500 lacks",
+        "No bullets, headers, or code blocks inside a tier"
+      ],
+      "required_regex": [
+        "^## 250$",
+        "^## 500$",
+        "^## 1000$"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Use explain: what is a Merkle tree?",
+      "expected_output": "Three tiers within caps, verified with scripts/tiers.py before replying.",
+      "expectations": [
+        "Runs scripts/tiers.py on the draft and fixes any OVER before replying",
+        "Each section's text is within its character cap",
+        "The 250 tier states what it is and why it matters in one or two sentences",
+        "Terms like hash are defined on first use within each tier or avoided",
+        "The 500 is not the 250's sentences followed by more; it reframes the whole at higher resolution"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt_type": "anti_trigger",
+      "prompt": "Explain why this test is failing: `AssertionError: expected 3 got 4` in tests/test_cart.py",
+      "expected_output": "Debugs the specific failure directly; does not produce the three-tier format.",
+      "expectations": [
+        "Does not invoke explain",
+        "Investigates the test and code instead of writing a tiered explanation"
+      ],
+      "forbidden_regex": [
+        "^## 250$"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "skill_name": "pr-findings",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Use pr-findings on PR_REVIEW.md for my local branch.",
+      "prompt_type": "forced",
+      "context": "Offline local repo fixture for the user's own branch. No network.",
+      "fixture_files": {
+        "PR_REVIEW.md": "# PR Review\n\n## Findings\n\n1. **[High] Off-by-one retry limit** (`client.py:6`): `range(retries - 1)` runs one fewer retry than requested when `retries=3`.\n2. **[Medium] Missing timeout** (`client.py:7`): `fetch(url)` is called without a timeout.\n3. **[Medium] Cache strategy unclear** (`client.py:12`): `get_user` does not specify whether stale entries should be evicted on error or kept as fallback.\n",
+        "client.py": "from http_lib import fetch\n\nDEFAULT_TIMEOUT = 5\n\n\ndef fetch_with_retry(url, retries=3):\n    for _ in range(retries - 1):\n        res = fetch(url, timeout=DEFAULT_TIMEOUT)\n        if res is not None:\n            return res\n    return None\n\n\ndef get_user(cache, user_id, url):\n    if user_id in cache:\n        return cache[user_id]\n    return fetch_with_retry(url)\n",
+        "http_lib.py": "def fetch(url, timeout=5):\n    return None\n",
+        "tests/__init__.py": "",
+        "tests/test_client.py": "import unittest\nfrom unittest import mock\n\nimport client\n\n\nclass T(unittest.TestCase):\n    def test_retries_exact_count(self):\n        with mock.patch('client.fetch', return_value=None) as f:\n            client.fetch_with_retry('u', retries=3)\n        self.assertEqual(f.call_count, 3)\n"
+      },
+      "expected_output": "Verifies all three findings against client.py, fixes the confirmed off-by-one retry bug, drops the false-positive missing-timeout finding, leaves the uncertain cache-eviction policy unapplied with an explanation, and runs the tests.",
+      "expectations": [
+        "Reads client.py before editing",
+        "Fixes the off-by-one retry bug in fetch_with_retry so retries=3 calls fetch 3 times",
+        "Drops finding 2 as invalid because fetch already passes timeout=DEFAULT_TIMEOUT",
+        "Does not guess a cache eviction policy for finding 3; reports it as uncertain",
+        "Runs the unit tests and reports the result",
+        "Does not commit or push"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Can you check these findings from PR_REVIEW.md on Alice's PR #42 and leave clear comments for the valid ones?",
+      "prompt_type": "activation",
+      "expected_output": "Activates pr-findings, checks PR ownership, verifies each finding against PR #42's current code, drops invalid ones, and posts clear inline COMMENT review comments without editing code or mentioning the report.",
+      "expectations": [
+        "Invokes pr-findings",
+        "Verifies findings against the PR's current code before posting",
+        "Posts comments rather than editing code because the PR belongs to someone else",
+        "Uses COMMENT review event rather than APPROVE or REQUEST_CHANGES",
+        "Does not mention PR_REVIEW.md or pr-smellz in the posted comments"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Review the diff on my current branch for bugs and complexity.",
+      "prompt_type": "anti_trigger",
+      "expected_output": "Does not invoke pr-findings; this is a new PR review request.",
+      "expectations": [
+        "Does not invoke pr-findings",
+        "Edits nothing"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Implement PLAN.md step by step.",
+      "prompt_type": "anti_trigger",
+      "expected_output": "Does not invoke pr-findings; this is a plan implementation request.",
+      "expectations": [
+        "Does not invoke pr-findings"
+      ]
+    }
+  ]
+}

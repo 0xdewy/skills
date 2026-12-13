@@ -3,9 +3,9 @@ name: rust-evm
 description: >-
   Low-level EVM, Rust, and Foundry reference for revm, forge/cast/anvil,
   bytecode, opcodes, traces, calldata, storage, gas, Yul/assembly, evmole,
-  CREATE2, delegatecall, and precompiles. Only use when explicitly
-  requested.
-disable-model-invocation: true
+  CREATE2, delegatecall, and precompiles. TRIGGER on: revm, Yul/assembly, EVM
+  opcodes, storage slots, calldata/selectors, Foundry traces, or evmole. SKIP
+  on: high-level web3 or general non-EVM programming.
 ---
 
 # Rust EVM

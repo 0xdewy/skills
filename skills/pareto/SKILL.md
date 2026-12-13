@@ -1,31 +1,31 @@
 ---
 name: pareto
 description: >-
-  Applies subtraction-first restraint to coding tasks: question necessity,
-  prefer deletion and reuse, impose hard change budgets, and make every line
-  justify its maintenance cost without weakening behavior, safety, or clarity.
-  Only use when explicitly requested.
+  Applies subtraction-first restraint to coding tasks: question every
+  requirement, prefer no change, deletion, or reuse, and keep changes minimal
+  without weakening correctness, security, or clarity. Only use when
+  explicitly requested.
 disable-model-invocation: true
 ---
 
 # Pareto
 
-Minimize maintenance burden, not LOC. Preserve behavior, correctness, security,
-clarity, and verification.
+Minimize maintenance cost, not raw line count. Never trade correctness,
+security, clarity, or verification for fewer lines.
 
-Before editing:
+## Before editing
 
-- Can no change solve it?
-- Can deletion, simplification, configuration, or reuse solve it?
-- What breaks if this action is skipped? If nothing, skip it.
-- Is the complexity essential or accidental?
+1. Question the requirement: what breaks if this change is skipped? If
+   nothing breaks, stop and report that no change is needed.
+2. Prefer no change, deletion, configuration, or reusing existing code and
+   dependencies over adding new code.
+3. Separate essential complexity from accidental complexity. Cut speculative
+   abstractions, future-proofing, and extra options.
 
-Set a hard, task-shaped budget for files, net-new code, dependencies, agents,
-and iterations. Start at zero; raise it only with evidence.
+## When editing
 
-Make the smallest local, reversible change. Add only what serves current
-behavior or demonstrated risk. Verify narrowly, then stop. Treat no change as
-success.
+- Every new file, abstraction, or dependency needs a concrete present reason.
+- Make the smallest local, reversible change that solves the real problem.
+- Verify narrowly against the affected behavior, then stop.
 
-Compose with domain skills; their safety and correctness rules win. If this
-skill adds ceremony, drop the ceremony.
+Compose with domain skills; their correctness and safety rules win.

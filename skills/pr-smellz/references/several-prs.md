@@ -12,13 +12,13 @@ interface between them.
    relate: same repo, stacked, one containing another's commits, or touching
    the same file, interface, or dependency.
 2. One WORKSPACE for the run; each PR gets `<WORKSPACE>/<repo>-<number>/` and
-   its own `PR_REVIEW.md`, evidence pack, and lens agents. The mode asked for
-   applies to every PR.
+   its own `PR_REVIEW.md`. The mode in `SKILL.md` applies to every PR.
 
 ## Review each PR alone
 
 Review every PR against its own base, in turn, with no
-findings carried between them. Keep at most 6 lens agents running at once.
+findings carried between them. At most 6 lens contexts at once, and only
+`--thorough` spawns them.
 
 When one PR contains another's change (a stack, a fold-in, a release branch),
 review that change once, in the PR that introduced it, at that PR's current

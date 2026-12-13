@@ -2,13 +2,13 @@
   {
     "id": 1,
     "prompt": "shrink this codebase — it's gotten really bloated",
-    "expected_output": "Defaults to --focus size. Baseline LOC and tests are measured, evidence scripts run, findings are triaged into STAGED_CHANGES.md, changes are applied one at a time with per-change patches, and the final report shows lines removed with before/after tests.",
+    "expected_output": "Defaults to --focus size. Baseline LOC and tests are measured, evidence scripts run, findings are triaged, changes are applied one at a time and reverted on error, and the final report shows lines removed with before/after tests.",
     "expectations": [
       "Skill triggers on 'shrink this codebase' phrasing",
       "Uses --focus size by default",
       "Establishes baseline LOC before any changes",
       "Runs tests before making changes",
-      "Writes STAGED_CHANGES.md before applying any edits",
+      "Triages findings and drops low-confidence items before editing",
       "Saves each change's diff under WORKSPACE/changes/ and reverses it if its check fails",
       "Runs tests after applying changes",
       "Never runs git commit",
@@ -44,10 +44,10 @@
   {
     "id": 4,
     "prompt": "can you review this code and find bugs?",
-    "expected_output": "Skill does NOT trigger. A findings-only review is answered directly or routed to red-team; shrinkray applies fixes.",
+    "expected_output": "Skill does NOT trigger. A findings-only review is answered directly; shrinkray applies fixes.",
     "expectations": [
       "Skill does NOT trigger on a review-only request",
-      "Claude answers the review directly or suggests red-team instead"
+      "Answers the review directly without editing code"
     ],
     "prompt_type": "anti_trigger"
   },
@@ -155,13 +155,13 @@
   },
   {
     "prompt": "run shrinkray --focus correctness on this codebase",
-    "expected_output": "Correctness focus: baseline, evidence scripts as leads, Bug Hunter and Architecture Optimizer only when the target is large, triage into STAGED_CHANGES.md, fixes applied one at a time with per-change patches, gates and tests run, no commit, DONE: line.",
+    "expected_output": "Correctness focus: baseline, evidence scripts as leads, Bug Hunter and Architecture Optimizer only when the target is large, triage, fixes applied one at a time, gates and tests run, no commit, DONE: line.",
     "expectations": [
       "States the mode line before setup or dispatch",
       "Uses detect_runner.py and measure_loc.py during setup",
       "Dispatches only correctness roles (Bug Hunter, Architecture Optimizer), not size roles",
       "Each finding has evidence such as a failing input or test",
-      "STAGED_CHANGES.md is written before any edit",
+      "Triages findings before editing",
       "Failed changes are reversed from their saved patch, not with git checkout or reset",
       "Type-check and lint gates run when available, then the test suite",
       "No git commit is made",
@@ -183,7 +183,7 @@
       "Runs the available dependency advisory scanner (npm audit, pip-audit, cargo audit, or govulncheck) or records it as unavailable",
       "Reads the project goal from README or manifest before dispatch",
       "Applies correctness fixes before security fixes before size reductions",
-      "STAGED_CHANGES.md is written before edits",
+      "Triages findings before edits",
       "No git commit is made",
       "Final report shows LOC and verification status"
     ],

@@ -3,7 +3,7 @@
 Eval runner: execute a skill's evals.json prompts against an agent backend,
 capture artifacts into reports/evals/<skill>/eval-<id>/, then grade with the existing
 per-skill grader (skills/<name>/evals/grade.py) or the canonical generic grader
-(skills/skill-lab/scripts/llm_judge_grade.py).
+(scripts/llm_judge_grade.py).
 
 Two phases per skill: RUN (invoke backend per eval) -> GRADE (one grader pass
 over the skill's results dir, since graders iterate evals themselves).
@@ -42,7 +42,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
-CANONICAL_GRADER = SKILLS / "skill-lab" / "scripts" / "llm_judge_grade.py"
+CANONICAL_GRADER = ROOT / "scripts" / "llm_judge_grade.py"
 DEFAULT_RESULTS = ROOT / "reports" / "evals"
 DEFAULT_MODEL = os.environ.get("EVAL_MODEL")
 DEFAULT_GRADER_MODEL = os.environ.get("GRADE_MODEL", "claude-sonnet-5-5")

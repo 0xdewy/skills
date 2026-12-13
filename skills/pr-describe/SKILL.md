@@ -17,8 +17,8 @@ would not miss. The diff already says what changed; only the description can
 say why and how to check it. Every sentence traces to evidence: the diff, the
 commits, linked issues, the repo's own template.
 
-Load `../common/patterns/execution-contract.md`. Read `references/anatomy.md`
-before writing. Gather evidence with `scripts/pr_context.sh`.
+Read `references/anatomy.md` before writing. Gather evidence with
+`scripts/pr_context.sh` into a temp directory (`WORKSPACE=${TMPDIR:-/tmp}/pr-describe`).
 
 ## Inputs
 
@@ -70,9 +70,3 @@ before writing. Gather evidence with `scripts/pr_context.sh`.
 - Shorter is better until meaning is lost. Delete before rewording.
 - Never merge, approve, review, comment, push, or edit code. For defects, use
   `pr-smellz`.
-
-Final line:
-
-```text
-DONE: <WORKSPACE> — <N> PR(s) described, applied=<A>, dry-run=<D>
-```

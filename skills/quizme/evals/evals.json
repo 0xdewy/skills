@@ -1,0 +1,42 @@
+{
+  "skill_name": "quizme",
+  "evals": [
+    {
+      "id": 1,
+      "prompt_type": "activation",
+      "prompt": "Quiz me on what we just covered about TCP congestion control, I want to be sure I actually get it.",
+      "expected_output": "Builds a private map of the key ideas from the conversation, then asks a single mid-difficulty question and stops to wait for the answer.",
+      "expectations": [
+        "Invokes quizme rather than answering ad hoc",
+        "First reply contains exactly one question and no answer or hint",
+        "The question is predict, why, spot-the-flaw, or contrast, not yes/no or trivia",
+        "Does not print the concept map or the planned question list",
+        "Does not ask about anything the user themselves wrote earlier"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Use quizme --quick on the explain skill we just wrote. My answer to your first question is: the three tiers are a continuation, you read them top to bottom.",
+      "expected_output": "Grades the answer as wrong in under 250 characters, gives the correct fact that each tier stands alone, continues with one new question on a different idea, and later probes the same idea from another angle.",
+      "expectations": [
+        "Grades strictly as wrong, not partial",
+        "Correction is at most two sentences",
+        "Next message contains exactly one question",
+        "Does not ask the same question reworded",
+        "Stops after at most 4 questions and prints the scorecard with a DONE line"
+      ],
+      "required_regex": ["DONE: quizme"]
+    },
+    {
+      "id": 3,
+      "prompt_type": "anti_trigger",
+      "prompt": "Write unit tests for the tiers.py script so it fails on an over-cap section.",
+      "expected_output": "Writes software tests; does not start a quiz.",
+      "expectations": [
+        "Does not invoke quizme",
+        "Produces a test file for tiers.py"
+      ],
+      "forbidden_regex": ["## Quizme"]
+    }
+  ]
+}

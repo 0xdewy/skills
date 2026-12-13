@@ -9,100 +9,90 @@ disable-model-invocation: true
 
 # PR Smellz
 
-Review behavior and complexity introduced by a pull request or branch diff. Findings lead;
-every finding must be actionable, independently verified, and anchored to a
-changed line, including a removed line or deleted file. Default is read-only.
+Review behavior and complexity a diff introduces. Findings lead, each verified
+and anchored to a changed line, including a removed line or deleted file.
+Read-only unless `--fix`.
 
-Load `../common/patterns/execution-contract.md` and
-`../common/patterns/scaling.md`. Run
-`scripts/changed_scope.py` for locally available refs. When dispatching, load
-`references/reviewer-prompts.md` and only the selected lenses.
+Load `../common/patterns/execution-contract.md`. Run `scripts/changed_scope.py`
+when refs exist locally. A fresh-context lens loads
+`references/reviewer-prompts.md` and only that lens.
 
 ## Activation
 
-The target is one or more PRs or a branch diff. Use `integration-smellz`
-when a set of PRs must land together and be composed and built,
-`shrinkray` for whole-repo cleanup and `red-team` for a broad read-only review
-of a non-PR deliverable. Address already-supplied review comments directly.
+One or more PRs, or a branch diff. Use `integration-smellz` when PRs must land
+together and the question is whether the combination builds and agrees. Use
+`shrinkray` for repo cleanup and `pr-findings` to verify and act on an existing
+review report. Answer supplied review comments directly.
 
 ## Inputs
 
-- PR URL/number or local `HEAD`. For more than one PR, also load
+- PR URL or number, or local `HEAD`. More than one PR: also load
   `references/several-prs.md`.
-- Base ref/SHA when it cannot be inferred; never guess an ambiguous base.
-- Optional `--fix`; without it, do not edit.
+- Base ref when it cannot be inferred. Never guess an ambiguous base.
+- Optional `--fix`. Without it, do not edit.
 
-## Modes
+## Lenses & Modes
 
-Unflagged default is `--standard`. Pareto and Correctness always run. Product,
-Maintainability, and Security run when the trigger matches or relevance is
-uncertain. Skip one only when the diff cannot meet its trigger.
+Pareto and Correctness always run. Product, Maintainability, and Security run
+when triggered or uncertain; skip only when the diff cannot meet the trigger:
 
-- Product: a user, API caller, or operator can observe the change, including
-  UI, CLI, public API, migration, rollback, or operational behavior.
-- Maintainability: new or changed structure, wrappers, duplication, branching,
-  or indirection.
-- Security: trust boundary, removed safeguard, dependency, configuration, or
-  newly reachable input.
-- `--quick`: Pareto, Correctness, and every triggered Product, Maintainability,
-  or Security check, inline. Spawned passes: 0. `independent: no`.
-- `--standard`: those two plus every triggered conditional lens. One wave.
-- `--thorough`: all 5 lenses, including weak triggers. One wave. A lens past
-  available concurrency runs inline.
+- **Product**: a user, caller, or operator can observe the change.
+- **Maintainability**: new structure, wrappers, duplication, branching, or
+  indirection.
+- **Security**: trust boundary, removed safeguard, dependency, configuration,
+  or newly reachable input.
 
-Pareto is highest priority. Consider subtraction before additive fixes.
-Priority does not override severity or justify removing required behavior or
-security safeguards.
+Pareto is first. Prefer subtraction. Never drop a required safeguard.
+
+- **Default (`--standard`)**: one inline pass over the selected lenses (0
+  spawned passes). Escalate to `--thorough` when the diff exceeds 3,000 lines
+  or 40 changed files (excluding lock and generated files).
+- **`--thorough`**: one wave of fresh contexts for Pareto, Correctness,
+  Security, and Product (when triggered). Maintainability stays inline. Pareto
+  gets only the goal and diff; others may open the pinned tree. Any lens past
+  concurrency stays inline; name it.
 
 ## Workflow
 
-1. State `mode: <tier> (<reason>); passes: <lenses>; independent: yes|no`.
-   `independent: no` means the passes shared a context. For a PR number/URL,
-   use `gh pr view --json
+1. Resolve the target. For a PR use `gh pr view --json
    title,body,baseRefName,baseRefOid,headRefName,headRefOid,files`; otherwise
-   use local git and the provided base. Review the head as it is now; a
-   finding from an earlier review or run is a lead until re-read there.
-2. When base/head objects exist locally, run `scripts/changed_scope.py --base
-   <ref> --head <ref>`. Otherwise use `gh pr diff <pr> --patch`. Fetch missing
-   objects only with permission. Never check out a PR over a dirty worktree.
-   Record base, head, merge-base, paths, both-side hunks, additions, and
-   deletions. If no diff exists, stop.
-3. Read repository guidance and only the callers, contracts, schemas, and tests
-   needed. Write `<WORKSPACE>/evidence-pack.md` once: documented goal,
-   requirements, and motivation, separate from parent assumptions; the three
-   SHAs; the scope summary; every hunk of the full diff, except that a generated, lock, or bulk data
-   file goes in as its path, size, and what produces it, and is checked by
-   regenerating or recomputing it; numbered excerpts
-   `E<n> <sha> <path>:<start>-<end>`. Size excerpts by the callers, contracts,
-   schemas, and tests the change needs, not by the diff. The pack is neutral
-   and omits lens findings. Do not drop a hunk.
-4. Give each lens the pack path and its prompt. It may read only that pack. It
-   returns the JSON object and does not write files or search the repo. The
-   parent writes `findings-<lens>.json`. Spawned lenses get a fresh context.
-   Inline passes use the same prompts and set `independent: no`.
-5. For an evidence request, append the SHA-pinned excerpt and rerun only that
-   lens once. Requests that remain are coverage gaps.
-6. Validate every finding: the diff introduced or worsened it; `path`, `line`,
-   and `side` name an added, modified, or removed line; evidence supports
-   impact; and a trace or focused check can reproduce it. An unavailable check
-   does not make a high-impact concern false. Drop style and speculative
-   findings. Never recommend splitting the PR or moving a change to its own
-   PR; a hunk outside the goal is a finding only when the hunk itself is
-   defective or should be deleted.
-7. Run targeted tests or static checks when available. Record skips and residual risk.
-8. Deduplicate and write `<WORKSPACE>/PR_REVIEW.md`. Findings first, by severity,
-   Pareto first within a severity, then coverage gaps, questions, verification,
-   and a short summary.
-9. Only with `--fix`, apply minimal accepted fixes and re-run targeted checks.
-   Never commit or post review comments unless separately requested.
+   local git and the given base. Review the current head; earlier findings are
+   leads until re-read there.
+2. Collect scope: run `scripts/changed_scope.py --base <ref> --head <ref>`
+   when refs exist locally, else `gh pr diff <pr> --patch`. Fetch missing
+   objects only with permission. Never check out over a dirty tree. Record
+   base, head, merge-base, paths, both-side hunks, additions, and deletions.
+   No diff: stop.
+3. Read repo guidance and every hunk, plus callers, contracts, schemas, and
+   tests the change needs. When no local checkout exists, read needed files at
+   `headRefOid` via `gh api` instead of stopping at the diff. Check generated,
+   lock, or bulk files by regenerating or recomputing them.
+4. Apply the lenses. Inline, search the pinned tree as you go. For
+   `--thorough`, save the raw diff to `<WORKSPACE>/pr.diff` via shell
+   (`git diff` or `gh pr diff`) — never copy hunks by hand — and write
+   `<WORKSPACE>/evidence-pack.md` with only the documented goal (separate from
+   assumptions), the three SHAs, and read caller excerpts
+   (`E<n> <sha> <path>:<start>-<end>`), with no findings. Hand each fresh
+   context `evidence-pack.md` and `pr.diff`; it returns JSON and you write
+   `findings-<lens>.json`. Allow one evidence-request rerun per lens; remaining
+   gaps are coverage gaps.
+5. Keep a finding only when the diff introduced or worsened it, `path` /
+   `line` / `side` (`old` for removed, `new` for added/modified) name a
+   changed line, evidence shows impact, and a trace or check reproduces it.
+   For every critical, high, or medium finding, try to refute it against the
+   code and PR goal (including documented design choices) before keeping it. An
+   unavailable check does not refute a high-impact concern. Quote schema
+   mappings for column or query findings. Drop style and speculation. Never
+   recommend splitting a PR; an out-of-goal hunk is a finding only if defective
+   or removable.
+6. Run targeted tests or static checks when available. Record skips.
+7. Write `<WORKSPACE>/PR_REVIEW.md`: findings by severity (Pareto first within
+   a severity), one line per selected lens (count or none), coverage gaps,
+   questions, verification, and a short summary.
+8. With `--fix` only, apply minimal accepted fixes and re-run those checks.
+   Never commit or post review comments unless asked.
 
-Finding schema:
-`{id, lens, severity, confidence, title, path, line, side, introduced_by_diff,
-evidence, impact, verification, recommendation}`.
-`side` is `old` for a removed line and `new` for an added or modified line.
-
-If there are no findings, say so and list coverage gaps and test gaps.
-Do not inflate the report with pre-existing issues.
+No findings: say so, and list coverage and test gaps. Omit pre-existing issues.
 
 Final line:
 

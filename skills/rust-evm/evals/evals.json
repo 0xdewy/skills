@@ -1,6 +1,7 @@
 [
   {
     "id": 1,
+    "prompt_type": "activation",
     "prompt": "Write a revm Inspector in Rust that logs every SSTORE opcode with its slot and value",
     "expected_output": "Rust struct implementing the Inspector trait, using the step() method to detect SSTORE (opcode 0x55), reading slot and value from the interpreter stack, and printing or storing them.",
     "expectations": [

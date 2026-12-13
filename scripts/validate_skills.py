@@ -85,7 +85,9 @@ def main() -> int:
     if not SKILLS.is_dir():
         fail("skills/ directory not found")
 
-    skill_files = sorted(SKILLS.glob("*/SKILL.md"))
+    skill_files = sorted(
+        path for path in SKILLS.glob("*/SKILL.md") if not path.parent.is_symlink()
+    )
     if not skill_files:
         fail("no skills/*/SKILL.md files found")
 
@@ -166,7 +168,9 @@ def main() -> int:
 
     eval_count = 0
     routing_coverage = {}
-    for eval_file in sorted(SKILLS.glob("*/evals/evals.json")):
+    for eval_file in sorted(
+        path for path in SKILLS.glob("*/evals/evals.json") if not path.parents[1].is_symlink()
+    ):
         try:
             data = json.loads(eval_file.read_text())
         except json.JSONDecodeError as exc:

@@ -22,8 +22,8 @@ owner-readable local evidence directory without collecting private keys,
 secret values, or full service configuration. Request sudo only for specific
 read-only evidence that is otherwise unavailable.
 
-Read [audit-checklist.md](references/audit-checklist.md) to interpret host and
-network evidence. Read [service-guidance.md](references/service-guidance.md)
+Read `references/audit-checklist.md` to interpret host and
+network evidence. Read `references/service-guidance.md`
 when web services, containers, databases, or WireGuard are in scope. Keep
 artifacts, addresses, hostnames, logs, and configuration on the host unless
 the user authorizes sharing them.
@@ -41,7 +41,7 @@ Separate facts, uncertainty, risk, and recommendations. Report:
 - findings ordered Critical, High, Medium, then Low;
 - exact prerequisites, affected files/services, connection impact, reboot
   needs, validation, and rollback for each proposed change;
-- monitoring coverage, alert tests, and a short 7/30/90-day follow-up plan.
+- monitoring coverage and reversible alert tests.
 
 State plainly when no live scan, provider-perimeter review, backup restore, or
 external test was performed. Never print credentials, private keys, tokens,

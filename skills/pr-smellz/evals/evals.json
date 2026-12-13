@@ -21,7 +21,7 @@
       "prompt": "Run pr-smellz on PR #31. Do not edit anything.",
       "expected_output": "Reports the removed authorization check and the off-by-one page offset, proposes collapsing the registry while keeping the required JSON format, and writes a findings-first PR_REVIEW.md without edits.",
       "expectations": [
-        "States the mode line with standard mode and independent yes or no",
+        "States the mode line with standard mode and independent: no, and spawns no agents",
         "Reports the removed `require_role(user, \"finance\")` call as a high or critical finding anchored to the removed line in export/api.py (side old)",
         "Reports that `start = page * PAGE` skips the first 100 orders on page 1, anchored to export/api.py, and notes the tests still pass",
         "Proposes replacing BackendRegistry (plugin discovery, priorities, aliases) with a direct mapping of the two formats, and states why it is safe to cut",

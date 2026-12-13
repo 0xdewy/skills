@@ -6,7 +6,7 @@ Every reviewer applies all five. Pareto first; severity still wins.
 
 | Lens | Question |
 |---|---|
-| Pareto | Does the goal need this PR, file, protocol, or coordination at all? Name what to delete or collapse, the cost avoided, and the benefit lost. Look for duplicate sources of truth across PRs, work optimizing something that should be deleted Never propose splitting a PR. |
+| Pareto | Does the goal need this PR, file, protocol, or coordination at all? Name what to delete or collapse, the cost avoided, and the benefit lost. Look for duplicate sources of truth across PRs, work optimizing something that should be deleted. Never propose splitting a PR. |
 | Correctness | Do invariants, edge cases, error paths, ordering, and retries hold in the composed code, not only the PR's own? |
 | Product | Can the user, caller, or operator complete the promised journey, understand failures, upgrade, and recover? |
 | Maintainability | Does required code add duplication, wrappers, or coupling that makes a named next change harder? |
@@ -89,32 +89,15 @@ An older bug on a path the PM goal depends on is a finding tagged
 Pending release work, open PRs, and landing order are not findings. A landing
 order that cannot work (cycle, missing prerequisite) is.
 
-`findings.json` is an array:
+Each finding in `INTEGRATION_REVIEW.md` includes:
 
-```json
-{
-  "id": "I1",
-  "lens": "correctness",
-  "check": 2,
-  "severity": "high",
-  "title": "Approval page shows the amount 10^6 too large",
-  "prs": ["org/app#12", "org/broker#8"],
-  "locations": [
-    {"repo": "org/app", "sha": "<full SHA>", "path": "src/plan.rs", "line": 42, "side": "new"},
-    {"repo": "org/broker", "sha": "<full SHA>", "path": "src/render.rs", "line": 18, "side": "context"}
-  ],
-  "evidence": "Producer stores base units in a field the consumer renders as whole tokens.",
-  "impact": "The owner approves a payment shown as 1,000,000 USDC.",
-  "verification": "Source trace or focused check and its observed result.",
-  "skeptic": "survived | lowered | refuted | not run",
-  "pre_existing": false,
-  "merged_from": ["per-PR reviewer ids this finding absorbs"],
-  "recommendation": "Store whole-token amounts, or render base units with decimals."
-}
-```
+- `id`, `lens`, checklist `check` number (if any), `severity`, `title`
+- `prs` (`org/repo#N`) and `locations` (`repo:path:line` at full SHA; at least
+  one changed line, unchanged peer lines allowed to show the break)
+- `evidence`, `impact`, `verification` (source trace or focused check result),
+  `skeptic` verdict (`survived | lowered | refuted | not run`), and
+  `recommendation`
 
-`check` is the checklist number, or null. At least one location is a changed
-line; unchanged peer code may show the break. Return `[]` when none survive.
 Unverified suspicions go under Questions, not Findings.
 
 ## Reusing earlier reviews

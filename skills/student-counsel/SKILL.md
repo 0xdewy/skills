@@ -15,9 +15,9 @@ could not be otherwise without being diminished. The Student works toward it.
 Socrates asks what the work claims to be, then tests it against itself until
 the work can answer every question without contradiction.
 
-Load `../common/patterns/execution-contract.md`. Read
-`references/forms.md` before working. Send `references/socrates.md` to each
-examiner.
+Read `references/forms.md` before working. Send `references/socrates.md` to
+each examiner. Store `FORM.md` and `rounds/` in a temp dir
+(`WORKSPACE=${TMPDIR:-/tmp}/student-counsel-<slug>`).
 
 ## The standard
 
@@ -98,7 +98,3 @@ saves it.
 - Socrates never asks a question whose answer would not change the work.
 - Socrates may be wrong. The Student defends the work where it deserves it.
 - The Student never declares their own work beautiful.
-
-```text
-DONE: <WORKSPACE> — BEAUTIFUL|EXAMINED|PARTIAL after <N> rounds, examiners=<list>, checks=<passed|none|failed>
-```

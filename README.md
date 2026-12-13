@@ -68,7 +68,7 @@ Agent: "Evaluating layout consistency, typography, color, spacing..."
 |---|---|
 | [pr-smellz](skills/pr-smellz/SKILL.md) | Diff-scoped review of one or several PRs with changed-line findings and targeted checks |
 | [integration-smellz](skills/integration-smellz/SKILL.md) | Reviews every PR in a multi-repo integration for defects, cross-PR contract breaks, and cuts |
-| [red-team](skills/red-team/SKILL.md) | Adversarial findings report for an existing deliverable |
+| [pr-findings](skills/pr-findings/SKILL.md) | Verifies findings from a PR or integration review report, then fixes your PR or comments on someone else's |
 | [frontend-qa](skills/frontend-qa/SKILL.md) | Headless-browser QA: functional flows, visual audit, scoped fixes proven by re-run |
 | [audit-debian-server](skills/audit-debian-server/SKILL.md) | Read-first security audit, hardening, and monitoring for Debian/Ubuntu servers |
 
@@ -77,15 +77,16 @@ Agent: "Evaluating layout consistency, typography, color, spacing..."
 | Skill | What it does |
 |---|---|
 | [student-counsel](skills/student-counsel/SKILL.md) | The Student builds toward the ideal Form; Socrates, possibly another model, questions it until it is true, good, and beautiful |
-| [pareto](skills/pareto/SKILL.md) | Subtraction-first restraint with explicit change budgets |
+| [pareto](skills/pareto/SKILL.md) | Subtraction-first restraint: question requirements, prefer deletion or reuse, keep changes minimal |
 | [shrinkray](skills/shrinkray/SKILL.md) | Behavior-preserving cleanup: size and dead code by default, correctness or security on request |
-| [goal](skills/goal/SKILL.md) | Iterates toward fixed criteria, executable checks, or explicit review gates |
 | [invariant-miner](skills/invariant-miner/SKILL.md) | Mines implied behavioral properties and tries to falsify them with generative tests |
 
 **Communicate** — make work legible to others:
 
 | Skill | What it does |
 |---|---|
+| [explain](skills/explain/SKILL.md) | One thing at three depths: under 250, 500, and 1000 characters, each self-contained |
+| [quizme](skills/quizme/SKILL.md) | Adaptive one-question-at-a-time quiz on the recent context until every key idea is proven or a gap is named |
 | [implement](skills/implement/SKILL.md) | Carries out a written plan exactly, investigating every uncertain step and adding nothing extra |
 | [pr-describe](skills/pr-describe/SKILL.md) | Rewrites a PR title and body for a reader with no context: why, what changed, how to verify |
 | [attention](skills/attention/SKILL.md) | Lists the open PRs that need you now: reviews requested, conflicts, failing checks, unresolved threads |
@@ -98,7 +99,6 @@ Agent: "Evaluating layout consistency, typography, color, spacing..."
 | [rust-evm](skills/rust-evm/SKILL.md) | EVM internals: revm, Foundry, bytecode, Yul, gas optimization |
 | [llm-providers](skills/llm-providers/SKILL.md) | Hosted LLM API endpoints, auth headers, env vars, SDKs, and where to find current models |
 | [philosopher](skills/philosopher/SKILL.md) | Talk with Plato/Socrates, Nietzsche, Seneca, or Diogenes, each speaking in character from their own public-domain writings |
-| [skill-lab](skills/skill-lab/SKILL.md) | Create, refine, evaluate, and publish skills |
 
 ---
 
@@ -144,8 +144,8 @@ contracts, token budgets, and eval JSON.
 To execute evals against a live agent backend and grade the results:
 
 ```bash
-python3 scripts/run_evals.py --skill goal                 # run one skill's evals
-python3 scripts/run_evals.py --skill goal --id 3          # one eval
+python3 scripts/run_evals.py --skill pr-findings          # run one skill's evals
+python3 scripts/run_evals.py --skill pr-findings --id 1   # one eval
 python3 scripts/run_evals.py --all --dry-run              # plan only (no invocations)
 ```
 
@@ -184,13 +184,7 @@ description: What it does. TRIGGER on: "these phrases". SKIP on: "those phrases"
 DONE: <output> — <summary>
 ```
 
-To create one properly, use the skill that knows how:
-
-```
-Use the skill-lab skill
-```
-
-Or read [skills/skill-lab/SKILL.md](skills/skill-lab/SKILL.md) directly.
+Validate any new or edited skill with `python3 scripts/check_sources.py` and `python3 scripts/validate_skills.py`.
 
 ---
 

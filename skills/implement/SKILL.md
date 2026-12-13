@@ -3,7 +3,7 @@ name: implement
 description: >-
   Carries out a written plan or handoff exactly as written, investigating
   every uncertain step until it is settled and adding nothing the plan does
-  not ask for. TRIGGER on: "implement this plan", "implement <path>",
+  not ask for. TRIGGER on: "implement this plan", "implement PLAN.md",
   "carry out this handoff", "build what this doc says". SKIP on: writing
   the plan itself, reviewing a diff, or a one-line change with no plan.
 ---
